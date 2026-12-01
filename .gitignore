@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.bak
+.pio/
+arm_ros/firmware/build/
+arm_ros/arm_limits.before_setup.yaml

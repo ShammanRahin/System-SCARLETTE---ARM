@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>arm_v2_ros</name>
+  <version>0.1.0</version>
+  <description>arm_v2 simulation, drag-the-claw IK and micro-ROS bridge</description>
+  <maintainer email="user@example.com">arm_v2</maintainer>
+  <license>MIT</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>interactive_markers</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

@@ -1,0 +1,103 @@
+# ============================================================================
+# arm_v2  -  THE ONE FILE you edit to set angles, directions and speeds.
+#
+# Angles are in DEGREES in the SIMULATION frame. Zero = arm straight out
+# (+X), fully horizontal, wrist and gripper straight. Positive J2/J3/J5 = tip
+# goes UP, positive J1 = counter-clockwise seen from above, positive J4/J6 =
+# right-hand rule about the arm's forward axis.
+#
+#   min / max    : the joint is never commanded outside this range (PC and ESP32)
+#   max_speed    : degrees per second
+#   dir          : +1 or -1. If the REAL joint moves opposite to the simulation,
+#                  flip this one number.
+#   zero_offset  : degrees. Servo joints: servo angle = 90 + dir*(angle - 0)
+#                  + zero_offset  (use it to trim a joint that does not sit at
+#                  zero when the servo is at 90).
+#   enabled      : false = the ESP32 ignores this joint (use for joints whose
+#                  servo is not working yet)
+#   pca_channel  : PCA9685 channel of a servo joint
+#
+# After editing: run  ./scripts/apply_limits.sh   (rebuilds + sends to the ESP32)
+# The simulation reads this file when you start it, so PC limits apply at once.
+# ============================================================================
+joints:
+  J1:
+    type: base_stepper_free   # continuous servo + AS5600 (closed loop), PCA ch 15, mux 7
+    min: -68.0
+    max: 108.6
+    max_speed: 40
+    dir: -1
+    zero_offset: 0
+    enabled: true
+  J2:
+    type: stepper             # NEMA17 + DRV8825 + AS5600 (closed loop), mux auto/saved
+    min: 0.0
+    max: 149.6
+    max_speed: 10             # keep <= ~11 deg/s (2000 steps/s at 171.7 steps/deg)
+    dir: 1
+    zero_offset: -90.0       # sensor zero = arm VERTICAL (home pose); vertical is +90 in the sim frame
+    enabled: true
+  J3:
+    type: servo
+    pca_channel: 14
+    min: -35.0
+    max: 84.0
+    max_speed: 40
+    dir: -1
+    zero_offset: -6.0
+    enabled: true
+  J4:
+    type: servo
+    pca_channel: 13
+    min: -60.0
+    max: 120.0
+    max_speed: 60
+    dir: 1
+    zero_offset: -30.0
+    enabled: true
+  J5:
+    type: servo
+    pca_channel: 12
+    min: -90.0
+    max: 90.0
+    max_speed: 60
+    dir: -1
+    zero_offset: 0.0
+    enabled: true
+  J6:
+    type: servo
+    pca_channel: 11
+    min: -75.0
+    max: 105.0
+    max_speed: 60
+    dir: 1
+    zero_offset: -15.0
+    enabled: true
+  GRIPPER:
+    type: servo
+    pca_channel: 10
+    min: 24.4                    # 0 = closed .. 100 = open (percent of servo range)
+    max: 100.0
+    max_speed: 120
+    dir: 1
+    zero_offset: 0.0
+    enabled: true
+
+# Servo pulse range (microseconds) mapped to 0..180 degrees
+servo_us_min: 500
+servo_us_max: 2500
+
+# Real joint calibration already measured on your arm
+j1: {stop_us: 1530, min_drive: 60, sgn: 1}
+j2: {steps_per_deg: 169.26, sgn: -1, steps_per_rev: 3200}
+
+# Geometry read from your Fusion model (mm). Do not change unless you rebuild the arm.
+geometry:
+  shoulder_height: 150        # base origin -> shoulder axis (J2) height
+  upper_arm: 170              # J2 -> J3
+  forearm_to_wrist: 150       # J3 -> wrist centre (J4/J5/J6 meet here)
+  tool_offset: 130            # wrist centre -> fingertip centre (TCP)
+
+# Network
+wifi: {ssid: SHANTO, password: "CHANGE_ME"}
+agent: {ip: "192.168.0.109", port: 8888}
